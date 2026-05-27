@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Experiment Impression Enrichment Example</title>
+  <style>
+    :root {
+      --artifact-background: var(--theme-background, #ffffff);
+      --artifact-background-light: var(--theme-background-light, #f6f6f6);
+      --artifact-background-mid: var(--theme-background-mid, #f0f0f0);
+      --artifact-border-light: var(--theme-border-light, #e5e5e5);
+      --artifact-border-dark: var(--theme-border-dark, #cccccc);
+      --artifact-primary-brand: var(--theme-primary-brand, #343ced);
+      --artifact-primary-highlight: var(--theme-primary-highlight, #1b1b1b);
+      --artifact-primary-hover: var(--theme-primary-hover, #404040);
+      --artifact-selected: var(--theme-selected, #e8e8e8);
+      --artifact-text-primary: var(--theme-text-primary, #1b1b1b);
+      --artifact-text-secondary: var(--theme-text-secondary, #727272);
+      --artifact-text-highlight: var(--theme-text-highlight, #fff8e5);
+
+      --artifact-shell: var(--artifact-background);
+      --artifact-card: var(--artifact-background-light);
+      --artifact-code: var(--artifact-background-mid);
+      --artifact-button-bg: var(--artifact-primary-highlight);
+      --artifact-button-text: var(--artifact-background);
+      --artifact-button-secondary-bg: var(--artifact-selected);
+      --artifact-button-secondary-text: var(--artifact-text-primary);
+      --artifact-disabled-bg: var(--artifact-background-mid);
+      --artifact-disabled-text: var(--artifact-text-secondary);
+      --artifact-success-bg: var(--artifact-selected);
+      --artifact-success-text: var(--artifact-text-primary);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--artifact-shell);
+      color: var(--artifact-text-primary);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      padding: 32px 20px 56px;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--artifact-text-secondary);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--artifact-text-secondary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: var(--artifact-card);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card.half {
+      grid-column: span 6;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .card p,
+    .card li {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--artifact-text-secondary);
+    }
+
+    .card p,
+    .card ul,
+    .card ol {
+      margin: 0;
+    }
+
+    .card ul,
+    .card ol {
+      padding-left: 20px;
+    }
+
+    .status {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--artifact-border-light);
+      background: var(--artifact-background);
+    }
+
+    .status strong {
+      font-size: 15px;
+    }
+
+    .status span {
+      font-size: 14px;
+      color: var(--artifact-text-secondary);
+      line-height: 1.5;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--artifact-primary-brand);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      background: var(--artifact-button-bg);
+      color: var(--artifact-button-text);
+    }
+
+    .primary:hover {
+      background: var(--artifact-primary-hover);
+    }
+
+    .secondary {
+      background: var(--artifact-button-secondary-bg);
+      color: var(--artifact-button-secondary-text);
+    }
+
+    .secondary:hover {
+      background: var(--artifact-background-mid);
+    }
+
+    button:disabled {
+      background: var(--artifact-disabled-bg);
+      color: var(--artifact-disabled-text);
+      cursor: not-allowed;
+      transform: none;
+      opacity: 1;
+    }
+
+    .code-block {
+      background: var(--artifact-code);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 14px;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--artifact-text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .log {
+      display: grid;
+      gap: 8px;
+      max-height: 280px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .log-line {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--artifact-background);
+      border: 1px solid var(--artifact-border-light);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--artifact-text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .pill {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--artifact-selected);
+      border: 1px solid var(--artifact-border-light);
+      color: var(--artifact-text-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media screen and (max-width: 760px) {
+      .card.half {
+        grid-column: span 12;
+      }
+    }
+
+    @media print {
+      body {
+        margin: 0;
+        padding: 0.4in 0.6in;
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .container, .dashboard, .shell, main {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+
+      [style*="position:sticky"], [style*="position: sticky"],
+      [class*="topbar"], [class*="navbar"], [class*="header"][class*="sticky"] {
+        position: static !important;
+      }
+
+      section, [class*="section"], .header {
+        break-inside: avoid;
+        margin-bottom: 20px !important;
+      }
+
+      [class*="card"], [class*="Card"] {
+        break-inside: avoid;
+        padding: 18px !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(0,0,0,0.08);
+      }
+
+      [class*="grid"], [class*="row"] {
+        gap: 10px !important;
+        margin-bottom: 20px !important;
+      }
+
+      [class*="chart"], [class*="Chart"] {
+        break-inside: avoid;
+        height: 240px !important;
+      }
+
+      [class*="chart"][class*="tall"], [class*="Chart"][class*="tall"],
+      [class*="chart"][class*="full"], [class*="Chart"][class*="full"] {
+        height: 280px !important;
+      }
+
+      table, thead, .funnel, .heatmap, .list, .goals {
+        break-inside: avoid;
+      }
+
+      [class*="quote-list"], [class*="scroll"],
+      [style*="max-height"], [style*="overflow"] {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      [class*="tab-panel"], [class*="tabpanel"] {
+        display: block !important;
+      }
+
+      [class*="tab-bar"], [class*="tabs"]:not([class*="panel"]) {
+        display: none !important;
+      }
+
+      [class*="fade"], [class*="animate"], [class*="slide"] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      button, [role="button"], .interactive-only {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Amplitude Browser SDK + Web Experiment</div>
+      <h1>Enrich <code>$impression</code> with the current page path</h1>
+      <p>
+        This example uses a Browser SDK enrichment plugin to add a custom event property called
+        <code>page_path</code> onto Web Experiment impression events before they are sent.
+        For simplicity, the page uses the unified CDN script.
+      </p>
+      <div class="pill">Custom property added: page_path = window.location.pathname</div>
+    </section>
+
+    <section class="grid">
+      <article class="card half">
+        <h2>How to use this example</h2>
+        <ol>
+          <li>Replace <code>YOUR_API_KEY</code> in the JavaScript block with a real project API key.</li>
+          <li>Make sure a live Web Experiment targets this page.</li>
+          <li>Open DevTools and watch the console or network requests.</li>
+          <li>When a variant applies, the plugin adds <code>page_path</code> to the impression event.</li>
+        </ol>
+      </article>
+
+      <article class="card half">
+        <h2>What to change for production</h2>
+        <ul>
+          <li>Rename <code>page_path</code> to your preferred custom property name.</li>
+          <li>If you already have Browser SDK + standalone <code>.experiment.js</code>, keep the same plugin logic and load it before your existing <code>amplitude.init(...)</code>.</li>
+          <li>If you need additional context, add more properties in the same enrichment block.</li>
+        </ul>
+      </article>
+
+      <article class="card half">
+        <h2>Live status</h2>
+        <div class="status" id="statusBox">
+          <strong id="statusTitle">Waiting for API key</strong>
+          <span id="statusDetail">Set a real API key in the script to initialize the example.</span>
+        </div>
+        <div class="button-row">
+          <button class="primary" id="trackTestEvent" disabled>Track manual test event</button>
+          <button class="secondary" id="showPathButton">Show current page path</button>
+        </div>
+      </article>
+
+      <article class="card half">
+        <h2>Event log</h2>
+        <div class="log" id="log"></div>
+      </article>
+
+      <article class="card">
+        <h2>Core example code</h2>
+        <div class="code-block">
+<pre>function impressionPagePathPlugin() {
+  return {
+    name: 'impression-page-path-plugin',
+    type: 'enrichment',
+    execute: async (event) =&gt; {
+      if (event.event_type === '$impression' || event.event_type === '[Experiment] Impression') {
+        event.event_properties = {
+          ...event.event_properties,
+          page_path: window.location.pathname,
+        };
+      }
+      return event;
+    },
+  };
+}</pre>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const AMPLITUDE_API_KEY = '383a067bf6e6a9ff502156492a2bdeb8';
+
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDetail = document.getElementById('statusDetail');
+    const log = document.getElementById('log');
+    const trackTestEventButton = document.getElementById('trackTestEvent');
+    const showPathButton = document.getElementById('showPathButton');
+
+    function setStatus(title, detail) {
+      statusTitle.textContent = title;
+      statusDetail.textContent = detail;
+    }
+
+    function appendLog(message) {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+      log.prepend(line);
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    function impressionPagePathPlugin() {
+      return {
+        name: 'impression-page-path-plugin',
+        type: 'enrichment',
+        execute: async (event) => {
+          if (event.event_type === '$impression' || event.event_type === '[Experiment] Impression') {
+            event.event_properties = {
+              ...(event.event_properties || {}),
+              page_path: window.location.pathname,
+            };
+            appendLog('Enriched ' + event.event_type + ' with page_path=' + window.location.pathname);
+            console.log('Enriched impression event', event);
+          }
+          return event;
+        },
+      };
+    }
+
+    async function bootstrapAmplitude() {
+      if (!AMPLITUDE_API_KEY || AMPLITUDE_API_KEY === 'YOUR_API_KEY') {
+        appendLog('No API key set yet. Update AMPLITUDE_API_KEY to run this page.');
+        return;
+      }
+
+      try {
+        setStatus('Loading Amplitude', 'Loading the unified script and registering the enrichment plugin.');
+        appendLog('Loading https://cdn.amplitude.com/script/' + AMPLITUDE_API_KEY + '.js');
+
+        await loadScript('https://cdn.amplitude.com/script/' + AMPLITUDE_API_KEY + '.js');
+
+        window.amplitude.add(impressionPagePathPlugin());
+
+        window.amplitude.init(AMPLITUDE_API_KEY, undefined, {
+          autocapture: true,
+          fetchRemoteConfig: true,
+        });
+
+        setStatus('Initialized', 'Amplitude is ready. If a Web Experiment applies on this page, the plugin will add page_path to the impression event.');
+        appendLog('Amplitude initialized with enrichment plugin.');
+        trackTestEventButton.disabled = false;
+
+        trackTestEventButton.addEventListener('click', () => {
+          window
