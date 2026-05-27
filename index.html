@@ -342,7 +342,7 @@
       <p>
         This example uses a Browser SDK enrichment plugin to add a custom event property called
         <code>page_path</code> onto Web Experiment impression events before they are sent.
-        For simplicity, the page uses the unified CDN script.
+        The page loads the unified CDN script, calls <code>amplitude.init</code> first, then registers the enrichment plugin so <code>$impression</code> events are enriched.
       </p>
       <div class="pill">Custom property added: page_path = window.location.pathname</div>
     </section>
@@ -362,7 +362,7 @@
         <h2>What to change for production</h2>
         <ul>
           <li>Rename <code>page_path</code> to your preferred custom property name.</li>
-          <li>If you already have Browser SDK + standalone <code>.experiment.js</code>, keep the same plugin logic and load it before your existing <code>amplitude.init(...)</code>.</li>
+          <li>If you already use the Browser SDK, you can call <code>amplitude.add(impressionPagePathPlugin())</code> after <code>amplitude.init(...)</code> so impression events still pick up <code>page_path</code>.</li>
           <li>If you need additional context, add more properties in the same enrichment block.</li>
         </ul>
       </article>
@@ -387,14 +387,24 @@
       <article class="card">
         <h2>Core example code</h2>
         <div class="code-block">
-<pre>function impressionPagePathPlugin() {
+<pre>// 1) Load script, 2) init Amplitude, 3) register plugin for impression events
+await loadScript('https://cdn.amplitude.com/script/' + API_KEY + '.js');
+
+window.amplitude.init(API_KEY, undefined, {
+  autocapture: true,
+  fetchRemoteConfig: true,
+});
+
+window.amplitude.add(impressionPagePathPlugin());
+
+function impressionPagePathPlugin() {
   return {
     name: 'impression-page-path-plugin',
     type: 'enrichment',
     execute: async (event) =&gt; {
       if (event.event_type === '$impression' || event.event_type === '[Experiment] Impression') {
         event.event_properties = {
-          ...event.event_properties,
+          ...(event.event_properties || {}),
           page_path: window.location.pathname,
         };
       }
@@ -464,21 +474,44 @@
       }
 
       try {
-        setStatus('Loading Amplitude', 'Loading the unified script and registering the enrichment plugin.');
+        setStatus('Loading Amplitude', 'Loading the unified CDN script.');
         appendLog('Loading https://cdn.amplitude.com/script/' + AMPLITUDE_API_KEY + '.js');
 
         await loadScript('https://cdn.amplitude.com/script/' + AMPLITUDE_API_KEY + '.js');
-
-        window.amplitude.add(impressionPagePathPlugin());
 
         window.amplitude.init(AMPLITUDE_API_KEY, undefined, {
           autocapture: true,
           fetchRemoteConfig: true,
         });
 
-        setStatus('Initialized', 'Amplitude is ready. If a Web Experiment applies on this page, the plugin will add page_path to the impression event.');
-        appendLog('Amplitude initialized with enrichment plugin.');
+        appendLog('Amplitude initialized.');
+        setStatus('Registering plugin', 'Adding the impression enrichment plugin after init.');
+
+        window.amplitude.add(impressionPagePathPlugin());
+
+        setStatus('Ready', 'Amplitude is initialized and the plugin is active. Web Experiment impressions will include page_path.');
+        appendLog('Registered impression-page-path-plugin for $impression / [Experiment] Impression.');
         trackTestEventButton.disabled = false;
 
         trackTestEventButton.addEventListener('click', () => {
-          window
+          window.amplitude.track('manual_test_event', {
+            demo: true,
+            page_path: window.location.pathname,
+          });
+          appendLog('Tracked manual_test_event.');
+        });
+
+        showPathButton.addEventListener('click', () => {
+          appendLog('Current page path: ' + window.location.pathname);
+        });
+      } catch (err) {
+        const message = err && err.message ? err.message : String(err);
+        setStatus('Error', message);
+        appendLog('Bootstrap failed: ' + message);
+      }
+    }
+
+    bootstrapAmplitude();
+  </script>
+</body>
+</html>
